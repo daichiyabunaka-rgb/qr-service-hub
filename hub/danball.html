@@ -90,8 +90,14 @@
   db.collection('sitePages').doc(PAGE_ID).get().then(function(doc){
     if(!doc.exists) return;
     var d = doc.data();
-    if(d.bodyHtml){ var el=document.getElementById('page-body'); if(el) el.innerHTML=d.bodyHtml; }
-    if(d.title){ document.title=d.title; }
+    var html = d.bodyHtml || '';
+    if (/<html[\s>]/i.test(html)) {
+      // 全文HTMLが保存されている場合はページ全体を置き換える
+      document.open(); document.write(html); document.close();
+    } else {
+      if (html) { var el=document.getElementById('page-body'); if(el) el.innerHTML=html; }
+      if (d.title) { document.title=d.title; }
+    }
   }).catch(function(){});
 })();
 </script>

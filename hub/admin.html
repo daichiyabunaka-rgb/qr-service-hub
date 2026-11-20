@@ -73,9 +73,9 @@
     </div>
 
     <div class="card">
-      <label for="page-title">ページタイトル（&lt;title&gt; / h1 の既定値）</label>
+      <label for="page-title">ページタイトル（&lt;title&gt;。参考表示用。全文HTMLを保存した場合はそちらの &lt;title&gt; が優先されます）</label>
       <input type="text" id="page-title">
-      <label for="page-body">本文HTML（.main 内に挿入されます。HTMLタグ使用可）</label>
+      <label for="page-body">HTML全文（&lt;!DOCTYPE html&gt; から &lt;/html&gt; まで丸ごと編集できます）</label>
       <textarea id="page-body" spellcheck="false"></textarea>
       <button id="save-btn">保存する</button>
       <button id="load-btn" class="secondary">再読み込み</button>
@@ -85,8 +85,8 @@
 
     <p class="meta">
       ※ 保存すると Firestore の <code>sitePages/{ページID}</code> に書き込まれ、公開ページで即時反映されます（読み取りは公開、書き込みはログイン済みのみ）。<br>
-      ※ 保存を一度もしていないページは、静的HTMLの内容がそのまま表示されます。<br>
-      ※ 静的HTML自体を変えたい場合は <code>hub/*.html</code> を編集してデプロイしてください。
+      ※ テキストエリアには <code>&lt;!DOCTYPE html&gt;</code> から <code>&lt;/html&gt;</code> までの全文が入っています。全文を保存した場合、公開ページはそのHTMLで完全に置き換わります。<br>
+      ※ 保存を一度もしていないページは、静的HTMLの内容がそのまま表示されます。
     </p>
   </div>
 </div>
@@ -169,18 +169,14 @@
   // 各ページに対応する静的HTMLファイルのURL
   var STATIC_URL = { home: '/', danball: '/danball.html', works: '/works.html' };
 
-  // 静的HTMLファイルから現在の表示内容（#page-body 内側と title）を取り出す
+  // 静的HTMLファイルを丸ごと取得し、titleだけパースしておく
   function loadStatic(pageId) {
     return fetch(STATIC_URL[pageId] + '?cb=' + Date.now())
       .then(function(r){ return r.ok ? r.text() : null; })
       .then(function(html){
         if (!html) return null;
         var doc = new DOMParser().parseFromString(html, 'text/html');
-        var body = doc.getElementById('page-body');
-        return {
-          title: doc.title || '',
-          bodyHtml: body ? body.innerHTML : ''
-        };
+        return { title: doc.title || '', html: html };
       })
       .catch(function(){ return null; });
   }
@@ -195,18 +191,18 @@
       var doc = results[1];
       var src = '静的HTMLファイル';
       var title = stat ? stat.title : '';
-      var body = stat ? stat.bodyHtml : '';
+      var html = stat ? stat.html : '';
       var updatedAt = '';
       if (doc.exists) {
         // Firestoreに保存済みの内容があればそれが現在の表示内容
         var d = doc.data();
         title = d.title || title;
-        body = d.bodyHtml || body;
+        html = d.bodyHtml || html;
         src = 'Firestore保存済みの内容';
         updatedAt = d.updatedAt ? ('最終更新: ' + d.updatedAt.toDate().toLocaleString('ja-JP')) : '';
       }
       $('page-title').value = title;
-      $('page-body').value = body;
+      $('page-body').value = html;
       $('updated-at').textContent = updatedAt;
       setStatus($('save-status'), '読み込みました（' + src + '）', true);
     }).catch(function(e) {
