@@ -46,8 +46,8 @@
   <div id="login-box" class="card hidden">
     <h2 style="margin-top:0">ログイン</h2>
     <p class="sub">QR Service Hub アプリと同じ Firebase Auth（メール/パスワード）でログインします。</p>
-    <label for="email">メールアドレス</label>
-    <input type="email" id="email" autocomplete="username">
+    <label for="email">ログインID（メールアドレス、または「admin」のようにIDのみでも可）</label>
+    <input type="text" id="email" autocomplete="username" placeholder="admin">
     <label for="password">パスワード</label>
     <input type="password" id="password" autocomplete="current-password">
     <button id="login-btn">ログイン</button>
@@ -145,7 +145,9 @@
   });
 
   $('login-btn').addEventListener('click', function() {
-    var email = $('email').value.trim();
+    var rawId = $('email').value.trim();
+    // IDのみ（@なし）の場合は admin@onetomanymyqrcode.web.app に変換
+    var email = rawId.indexOf('@') === -1 ? rawId + '@onetomanymyqrcode.web.app' : rawId;
     var password = $('password').value;
     setStatus($('login-status'), 'ログイン中…', true);
     auth.signInWithEmailAndPassword(email, password)
