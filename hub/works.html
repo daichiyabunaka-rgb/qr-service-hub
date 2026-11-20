@@ -83,32 +83,7 @@
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script>
-/* 管理画面(admin.html)で保存した本文があれば上書き。なければ静的HTMLのまま。 */
-(function(){
-  var PAGE_ID='works';
-  firebase.initializeApp({
-    apiKey: "AIzaSyDvjhSZFpIQERYtwzh-dpy9zpxEdPoP9V8",
-    authDomain: "onetomanymyqrcode.firebaseapp.com",
-    projectId: "onetomanymyqrcode",
-    storageBucket: "onetomanymyqrcode.firebasestorage.app",
-    messagingSenderId: "296827022951",
-    appId: "1:296827022951:web:b3611c2541471cde71aec2"
-  });
-  var db = firebase.firestore();
-  db.collection('sitePages').doc(PAGE_ID).get().then(function(doc){
-    if(!doc.exists) return;
-    var d = doc.data();
-    var html = d.bodyHtml || '';
-    if (/<html[\s>]/i.test(html)) {
-      // 全文HTMLが保存されている場合はページ全体を置き換える
-      document.open(); document.write(html); document.close();
-    } else {
-      if (html) { var el=document.getElementById('page-body'); if(el) el.innerHTML=html; }
-      if (d.title) { document.title=d.title; }
-    }
-  }).catch(function(){});
-})();
-</script>
+<!-- 管理画面(admin.html)で保存したHTMLがあれば上書き。なければ静的HTMLのまま。 -->
+<script src="/cms-loader.js" data-page="works"></script>
 </body>
 </html>

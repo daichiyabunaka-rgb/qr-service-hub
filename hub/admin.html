@@ -85,7 +85,7 @@
 
     <p class="meta">
       ※ 保存すると Firestore の <code>sitePages/{ページID}</code> に書き込まれ、公開ページで即時反映されます（読み取りは公開、書き込みはログイン済みのみ）。<br>
-      ※ テキストエリアには <code>&lt;!DOCTYPE html&gt;</code> から <code>&lt;/html&gt;</code> までの全文が入っています。全文を保存した場合、公開ページはそのHTMLで完全に置き換わります。<br>
+      ※ テキストエリアには <code>&lt;!DOCTYPE html&gt;</code> から <code>&lt;/html&gt;</code> までの全文が入っています（CMSローダーのscriptタグは自動で除去されます）。全文を保存した場合、公開ページはそのHTMLで完全に置き換わります。<br>
       ※ 保存を一度もしていないページは、静的HTMLの内容がそのまま表示されます。
     </p>
   </div>
@@ -169,12 +169,18 @@
   // 各ページに対応する静的HTMLファイルのURL
   var STATIC_URL = { home: '/', danball: '/danball.html', works: '/works.html' };
 
+  // 保存HTMLからCMSローダーのscriptタグを取り除く（ループ防止）
+  function stripLoader(html) {
+    return (html || '').replace(/<script[^>]*src=["'][^"']*cms-loader\.js["'][^>]*>\s*<\/script>/gi, '');
+  }
+
   // 静的HTMLファイルを丸ごと取得し、titleだけパースしておく
   function loadStatic(pageId) {
     return fetch(STATIC_URL[pageId] + '?cb=' + Date.now())
       .then(function(r){ return r.ok ? r.text() : null; })
-      .then(function(html){
-        if (!html) return null;
+      .then(function(raw){
+        if (!raw) return null;
+        var html = stripLoader(raw);
         var doc = new DOMParser().parseFromString(html, 'text/html');
         return { title: doc.title || '', html: html };
       })
@@ -219,7 +225,7 @@
     setStatus($('save-status'), '保存中…', true);
     db.collection('sitePages').doc(currentPage).set({
       title: $('page-title').value,
-      bodyHtml: $('page-body').value,
+      bodyHtml: stripLoader($('page-body').value),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
       updatedBy: user.uid
     }, { merge: true }).then(function() {
