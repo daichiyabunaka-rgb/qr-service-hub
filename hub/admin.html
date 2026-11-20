@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>管理画面 - 藪中大地のホームページ</title>
+<style>
+  body { margin: 0; background: #f4f4f4; color: #1f1f2e; font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; font-size: 14px; }
+  .container { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 24px 0 8px; }
+  .sub { color: #77778f; font-size: 12px; margin: 0 0 16px; }
+  .card { background: #fff; border: 1px solid #e4e4ef; border-radius: 10px; padding: 16px; margin-top: 16px; }
+  label { display: block; font-size: 12px; color: #555; margin: 12px 0 4px; font-weight: 600; }
+  input[type=text], input[type=email], input[type=password], textarea {
+    width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px;
+    font-size: 14px; font-family: inherit; background: #fff;
+  }
+  textarea { min-height: 320px; font-family: "MS Gothic", monospace; font-size: 13px; line-height: 1.5; }
+  button {
+    padding: 8px 18px; border: 1px solid #1f1f2e; background: #1f1f2e; color: #fff;
+    border-radius: 6px; font-size: 14px; cursor: pointer; margin-top: 12px;
+  }
+  button.secondary { background: #fff; color: #1f1f2e; }
+  button:disabled { opacity: .5; cursor: default; }
+  .tabs { display: flex; gap: 8px; margin: 16px 0 0; }
+  .tabs button { margin-top: 0; border-radius: 6px 6px 0 0; }
+  .tabs button.active { background: #1f1f2e; color: #fff; }
+  .status { margin-top: 12px; font-size: 13px; min-height: 18px; }
+  .ok { color: #0a7d32; }
+  .ng { color: #c62828; }
+  .meta { font-size: 11px; color: #999; margin-top: 8px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .hidden { display: none; }
+  a { color: #00e; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>管理画面</h1>
+  <p class="sub">藪中大地のホームページ（onetomanymyqrcode.web.app）のコンテンツをブラウザから編集します。<br>
+  公開ページは静的HTMLがそのまま表示され、JSが有効な場合はここで保存した内容で本文が上書きされます。</p>
+
+  <!-- ログイン -->
+  <div id="login-box" class="card hidden">
+    <h2 style="margin-top:0">ログイン</h2>
+    <p class="sub">QR Service Hub アプリと同じ Firebase Auth（メール/パスワード）でログインします。</p>
+    <label for="email">メールアドレス</label>
+    <input type="email" id="email" autocomplete="username">
+    <label for="password">パスワード</label>
+    <input type="password" id="password" autocomplete="current-password">
+    <button id="login-btn">ログイン</button>
+    <div id="login-status" class="status ng"></div>
+  </div>
+
+  <!-- 編集 -->
+  <div id="editor-box" class="hidden">
+    <div class="row" style="justify-content: space-between;">
+      <div>
+        <b id="user-email"></b>
+      </div>
+      <div>
+        <a href="/" target="_blank" rel="noopener">公開ページを開く ↗</a>
+        <button id="logout-btn" class="secondary">ログアウト</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button data-page="home" class="active">トップ（/）</button>
+      <button data-page="danball">ダンボールベッド</button>
+      <button data-page="works">つくったもの</button>
+    </div>
+
+    <div class="card">
+      <label for="page-title">ページタイトル（&lt;title&gt; / h1 の既定値）</label>
+      <input type="text" id="page-title">
+      <label for="page-body">本文HTML（.main 内に挿入されます。HTMLタグ使用可）</label>
+      <textarea id="page-body" spellcheck="false"></textarea>
+      <button id="save-btn">保存する</button>
+      <button id="load-btn" class="secondary">再読み込み</button>
+      <div id="save-status" class="status"></div>
+      <div id="updated-at" class="meta"></div>
+    </div>
+
+    <p class="meta">
+      ※ 保存すると Firestore の <code>sitePages/{ページID}</code> に書き込まれ、公開ページで即時反映されます（読み取りは公開、書き込みはログイン済みのみ）。<br>
+      ※ 保存を一度もしていないページは、静的HTMLの内容がそのまま表示されます。<br>
+      ※ 静的HTML自体を変えたい場合は <code>hub/*.html</code> を編集してデプロイしてください。
+    </p>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+  // 管理者として許可するメールアドレス（空配列なら全ログインユーザーに許可。必要に応じて記入）
+  var ADMIN_EMAILS = [];
+
+  var firebaseConfig = {
+    apiKey: "AIzaSyDvjhSZFpIQERYtwzh-dpy9zpxEdPoP9V8",
+    authDomain: "onetomanymyqrcode.firebaseapp.com",
+    projectId: "onetomanymyqrcode",
+    storageBucket: "onetomanymyqrcode.firebasestorage.app",
+    messagingSenderId: "296827022951",
+    appId: "1:296827022951:web:b3611c2541471cde71aec2"
+  };
+  firebase.initializeApp(firebaseConfig);
+  var auth = firebase.auth();
+  var db = firebase.firestore();
+
+  var currentPage = 'home';
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  function setStatus(el, msg, ok) {
+    el.textContent = msg || '';
+    el.className = 'status ' + (ok ? 'ok' : 'ng');
+  }
+
+  function showEditor(user) {
+    $('login-box').classList.add('hidden');
+    $('editor-box').classList.remove('hidden');
+    $('user-email').textContent = user.email || user.uid;
+    loadPage(currentPage);
+  }
+
+  function showLogin() {
+    $('login-box').classList.remove('hidden');
+    $('editor-box').classList.add('hidden');
+  }
+
+  auth.onAuthStateChanged(function(user) {
+    if (user) {
+      if (ADMIN_EMAILS.length > 0 && ADMIN_EMAILS.indexOf(user.email) === -1) {
+        setStatus($('login-status'), 'このアカウントは管理者として許可されていません: ' + user.email, false);
+        auth.signOut();
+        return;
+      }
+      showEditor(user);
+    } else {
+      showLogin();
+    }
+  });
+
+  $('login-btn').addEventListener('click', function() {
+    var email = $('email').value.trim();
+    var password = $('password').value;
+    setStatus($('login-status'), 'ログイン中…', true);
+    auth.signInWithEmailAndPassword(email, password)
+      .then(function(){ setStatus($('login-status'), '', true); })
+      .catch(function(e){ setStatus($('login-status'), 'ログイン失敗: ' + e.message, false); });
+  });
+
+  $('logout-btn').addEventListener('click', function() { auth.signOut(); });
+
+  document.querySelectorAll('.tabs button').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.tabs button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      currentPage = btn.getAttribute('data-page');
+      loadPage(currentPage);
+    });
+  });
+
+  function loadPage(pageId) {
+    setStatus($('save-status'), '読み込み中…', true);
+    db.collection('sitePages').doc(pageId).get().then(function(doc) {
+      if (doc.exists) {
+        var d = doc.data();
+        $('page-title').value = d.title || '';
+        $('page-body').value = d.bodyHtml || '';
+        $('updated-at').textContent = d.updatedAt ? ('最終更新: ' + d.updatedAt.toDate().toLocaleString('ja-JP')) : '';
+        setStatus($('save-status'), '読み込みました', true);
+      } else {
+        $('page-title').value = '';
+        $('page-body').value = '';
+        $('updated-at').textContent = '';
+        setStatus($('save-status'), '未保存（公開ページは静的HTMLのまま表示）', true);
+      }
+    }).catch(function(e) {
+      setStatus($('save-status'), '読み込み失敗: ' + e.message, false);
+    });
+  }
+
+  $('load-btn').addEventListener('click', function(){ loadPage(currentPage); });
+
+  $('save-btn').addEventListener('click', function() {
+    var user = auth.currentUser;
+    if (!user) { setStatus($('save-status'), 'ログインが必要です', false); return; }
+    $('save-btn').disabled = true;
+    setStatus($('save-status'), '保存中…', true);
+    db.collection('sitePages').doc(currentPage).set({
+      title: $('page-title').value,
+      bodyHtml: $('page-body').value,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedBy: user.uid
+    }, { merge: true }).then(function() {
+      setStatus($('save-status'), '保存しました（公開ページに反映されます）', true);
+      loadPage(currentPage);
+    }).catch(function(e) {
+      setStatus($('save-status'), '保存失敗: ' + e.message, false);
+    }).finally(function() {
+      $('save-btn').disabled = false;
+    });
+  });
+</script>
+</body>
+</html>

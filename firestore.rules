@@ -40,6 +40,14 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ホームページ管理用コンテンツ（admin.html から編集）。
+    // 読み取りは誰でも可（公開ページが REST API で匿名読み取りするため）、
+    // 書き込みはログイン済みユーザー（管理者）のみ可。
+    match /sitePages/{pageId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
     // 上記以外のパスはすべて拒否。
     match /{document=**} {
       allow read, write: if false;

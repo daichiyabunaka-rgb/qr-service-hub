@@ -43,7 +43,7 @@
     <hr>
     <a href="/u/">QRサービス（/u/〜）</a>
   </div>
-  <div class="main">
+  <div class="main" id="page-body">
     <h1>ダンボールベッドで優秀賞を取った話（2011年7月）</h1>
 
     <div class="point">
@@ -72,5 +72,28 @@
     </div>
   </div>
 </div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+/* 管理画面(admin.html)で保存した本文があれば上書き。なければ静的HTMLのまま。 */
+(function(){
+  var PAGE_ID='danball';
+  firebase.initializeApp({
+    apiKey: "AIzaSyDvjhSZFpIQERYtwzh-dpy9zpxEdPoP9V8",
+    authDomain: "onetomanymyqrcode.firebaseapp.com",
+    projectId: "onetomanymyqrcode",
+    storageBucket: "onetomanymyqrcode.firebasestorage.app",
+    messagingSenderId: "296827022951",
+    appId: "1:296827022951:web:b3611c2541471cde71aec2"
+  });
+  var db = firebase.firestore();
+  db.collection('sitePages').doc(PAGE_ID).get().then(function(doc){
+    if(!doc.exists) return;
+    var d = doc.data();
+    if(d.bodyHtml){ var el=document.getElementById('page-body'); if(el) el.innerHTML=d.bodyHtml; }
+    if(d.title){ document.title=d.title; }
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
