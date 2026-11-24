@@ -70,6 +70,7 @@
       <button data-page="home" class="active">トップ（/）</button>
       <button data-page="danball">ダンボールベッド</button>
       <button data-page="works">つくったもの</button>
+      <button data-page="matsukage">松影　別館（/matsukage/）</button>
     </div>
 
     <div class="card">
@@ -167,7 +168,7 @@
   });
 
   // 各ページに対応する静的HTMLファイルのURL
-  var STATIC_URL = { home: '/', danball: '/danball.html', works: '/works.html' };
+  var STATIC_URL = { home: '/', danball: '/danball.html', works: '/works.html', matsukage: '/matsukage/' };
 
   // 保存HTMLからCMSローダーのscriptタグを取り除く（ループ防止）
   function stripLoader(html) {
