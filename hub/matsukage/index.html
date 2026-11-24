@@ -6,7 +6,7 @@
 <title>松影　別館 | 横浜市中区の簡易宿泊所</title>
 <meta name="description" content="松影　別館は神奈川県横浜市中区松影町の簡易宿泊所です。短期出張・長期滞在・横浜観光のお泊まりに。石川町駅・馬車道・中華街・伊勢佐木町に近い好立地。">
 <meta name="keywords" content="松影別館,松影 別館,簡易宿泊所,横浜市中区,松影町,寿町,宿泊,横浜観光">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://onetomanymyqrcode.web.app/matsukage/">
 <style>
   /* 阿部寛のホームページ風：極限までシンプル・軽量 */
@@ -34,7 +34,7 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" style="display:none">
   <div class="menu">
     <b>松影　別館</b><br>
     簡易宿泊所<br>
@@ -112,7 +112,10 @@
   </div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<!-- ログイン必須ゲート（未ログイン時はコンテンツを隠してログインフォーム表示） -->
+<script src="/matsukage/gate.js"></script>
 <!-- 管理画面(admin.html)で保存したHTMLがあれば上書き。なければ静的HTMLのまま。 -->
 <script src="/cms-loader.js" data-page="matsukage"></script>
 </body>

@@ -41,5 +41,7 @@
       if (el) el.innerHTML = html;
       if (d.title) document.title = d.title;
     }
+    // アクセスゲート等に再評価させる
+    window.dispatchEvent(new CustomEvent('cms:applied'));
   }).catch(function () { /* 静的HTMLのまま表示 */ });
 })();
