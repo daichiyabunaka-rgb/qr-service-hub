@@ -4,21 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>松影　別館 管理画面</title>
+<title>松影　別館 管理画面（かんたん編集）</title>
 <style>
   body { margin: 0; background: #f4f4f4; color: #1f1f2e; font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; font-size: 14px; }
-  .container { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; }
+  .container { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
   h1 { font-size: 20px; margin: 0 0 4px; }
-  h2 { font-size: 16px; margin: 20px 0 8px; }
-  .sub { color: #77778f; font-size: 12px; margin: 0 0 16px; }
+  h2 { font-size: 15px; margin: 20px 0 6px; padding: 6px 10px; background: #e8e8f4; border-radius: 6px; }
+  .sub { color: #77778f; font-size: 12px; margin: 0 0 8px; }
   .card { background: #fff; border: 1px solid #e4e4ef; border-radius: 10px; padding: 16px; margin-top: 16px; }
-  label { display: block; font-size: 12px; color: #555; margin: 12px 0 4px; font-weight: 600; }
+  label { display: block; font-size: 12px; color: #555; margin: 10px 0 4px; font-weight: 600; }
   input[type=text], input[type=password], textarea {
     width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px;
     font-size: 14px; font-family: inherit; background: #fff;
   }
-  textarea { min-height: 480px; font-family: "MS Gothic", monospace; font-size: 13px; line-height: 1.5; }
-  button { padding: 8px 18px; border: 1px solid #1f1f2e; background: #1f1f2e; color: #fff; border-radius: 6px; font-size: 14px; cursor: pointer; margin-top: 12px; }
+  textarea { min-height: 70px; }
+  button { padding: 10px 22px; border: 1px solid #1f1f2e; background: #1f1f2e; color: #fff; border-radius: 6px; font-size: 15px; cursor: pointer; margin-top: 14px; }
   button.secondary { background: #fff; color: #1f1f2e; }
   button:disabled { opacity: .5; cursor: default; }
   .status { margin-top: 12px; font-size: 13px; min-height: 18px; }
@@ -28,18 +28,18 @@
   .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
   .hidden { display: none; }
   a { color: #00e; }
+  .hint { font-size: 11px; color: #999; font-weight: 400; }
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>松影　別館 管理画面</h1>
-  <p class="sub">ホームページ（<a href="/matsukage/" target="_blank" rel="noopener">/matsukage/</a>）のHTMLファイルをそのまま編集します。<br>
-  テキストエリアには <code>&lt;!DOCTYPE html&gt;</code> から <code>&lt;/html&gt;</code> までの全文が入り、保存すると公開ページがそのHTMLで完全に置き換わります。</p>
+  <h1>松影　別館 管理画面（かんたん編集）</h1>
+  <p class="sub">フォームに文章を入力するだけでホームページ（<a href="/matsukage/" target="_blank" rel="noopener">/matsukage/</a>）が更新されます。HTMLのタグは不要です。</p>
 
   <!-- ログイン -->
   <div id="login-box" class="card hidden">
     <h2 style="margin-top:0">ログイン</h2>
-    <label for="email">ログインID（メールアドレス、または「matsukage」のようにIDのみでも可）</label>
+    <label for="email">ログインID（メールアドレス、または「matsukage」と入力）</label>
     <input type="text" id="email" autocomplete="username" placeholder="matsukage">
     <label for="password">パスワード</label>
     <input type="password" id="password" autocomplete="current-password">
@@ -47,7 +47,7 @@
     <div id="login-status" class="status ng"></div>
   </div>
 
-  <!-- 編集 -->
+  <!-- 編集フォーム -->
   <div id="editor-box" class="hidden">
     <div class="row">
       <div><b id="user-email"></b> でログイン中</div>
@@ -58,20 +58,66 @@
     </div>
 
     <div class="card">
-      <label for="page-title">ページタイトル（&lt;title&gt;。参考表示用）</label>
-      <input type="text" id="page-title">
-      <label for="page-body">HTMLファイル全文（&lt;!DOCTYPE html&gt; 〜 &lt;/html&gt;）</label>
-      <textarea id="page-body" spellcheck="false"></textarea>
-      <button id="save-btn">保存する</button>
+      <h2>基本情報</h2>
+      <label for="f-name">施設名</label>
+      <input type="text" id="f-name">
+      <label for="f-intro">紹介文（トップに表示される文章。改行も反映されます）</label>
+      <textarea id="f-intro"></textarea>
+      <label for="f-catch">ひとこと（トップの囲み部分）</label>
+      <textarea id="f-catch"></textarea>
+
+      <h2>施設紹介</h2>
+      <label for="f-address">所在地</label>
+      <input type="text" id="f-address">
+      <label for="f-license">業態・許可など</label>
+      <input type="text" id="f-license">
+      <label for="f-rooms">客室</label>
+      <input type="text" id="f-rooms">
+
+      <h2>宿泊案内・料金</h2>
+      <label for="f-checkin">チェックイン</label>
+      <input type="text" id="f-checkin">
+      <label for="f-checkout">チェックアウト</label>
+      <input type="text" id="f-checkout">
+      <label for="f-price">宿泊料金</label>
+      <input type="text" id="f-price">
+      <label for="f-pay">お支払い</label>
+      <input type="text" id="f-pay">
+      <label for="f-long">長期滞在などの案内文</label>
+      <input type="text" id="f-long">
+
+      <h2>設備（1行に1つずつ入力）</h2>
+      <textarea id="f-facilities" style="min-height:110px"></textarea>
+
+      <h2>アクセス</h2>
+      <label for="f-train">電車でのアクセス</label>
+      <input type="text" id="f-train">
+      <label for="f-area">周辺のご案内</label>
+      <input type="text" id="f-area">
+      <label for="f-parking">駐車場</label>
+      <input type="text" id="f-parking">
+
+      <h2>ご利用案内・注意事項（1行に1つずつ入力）</h2>
+      <textarea id="f-rules" style="min-height:110px"></textarea>
+
+      <h2>お問い合わせ</h2>
+      <label for="f-phone">電話番号</label>
+      <input type="text" id="f-phone">
+      <label for="f-email">メールアドレス</label>
+      <input type="text" id="f-email">
+      <label for="f-hours">受付時間</label>
+      <input type="text" id="f-hours">
+
+      <button id="save-btn">保存して公開ページに反映</button>
       <button id="load-btn" class="secondary">再読み込み</button>
       <div id="save-status" class="status"></div>
       <div id="updated-at" class="meta"></div>
     </div>
 
     <p class="meta">
-      ※ 保存すると Firestore の <code>sitePages/matsukage</code> に書き込まれ、<a href="/matsukage/">/matsukage/</a> で即時反映されます。<br>
-      ※ CMSローダー（cms-loader.js）のscriptタグは保存時に自動で除去されます。<br>
-      ※ 保存を一度もしていない場合は、サーバー上の静的HTMLがそのまま表示されます。
+      ※ 入力した内容からHTMLが自動生成され、<a href="/matsukage/">/matsukage/</a> に即時反映されます（タグの入力は不要です）。<br>
+      ※ 「1行に1つ」の欄は、行ごとに箇条書きになります。<br>
+      ※ 未保存の状態では、サーバー上の静的ページがそのまま表示されます。
     </p>
   </div>
 </div>
@@ -81,8 +127,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
   var PAGE_ID = 'matsukage';
-  var STATIC_URL = '/matsukage/';
-
   var firebaseConfig = {
     apiKey: "AIzaSyDvjhSZFpIQERYtwzh-dpy9zpxEdPoP9V8",
     authDomain: "onetomanymyqrcode.firebaseapp.com",
@@ -100,38 +144,162 @@
     el.textContent = msg || '';
     el.className = 'status ' + (ok ? 'ok' : 'ng');
   }
-  function stripLoader(html) {
-    return (html || '').replace(/<script[^>]*src=["'][^"']*cms-loader\.js["'][^>]*>\s*<\/script>/gi, '');
+
+  // 現在の静的ページに合わせた初期値
+  var DEFAULTS = {
+    name: '松影　別館',
+    intro: '神奈川県横浜市中区松影町の簡易宿泊所「松影　別館」のホームページです。\n短期出張・長期滞在・横浜観光のお泊まりにご利用ください。',
+    catch: '横浜・中華街・馬車道・伊勢佐木町・関内方面への観光や出張に便利な松影町エリア。',
+    address: '神奈川県横浜市中区松影町',
+    license: '簡易宿泊所（横浜市許可）※許可番号はフロントにて掲示',
+    rooms: '和室個室（全室禁煙）',
+    checkin: '15:00〜22:00',
+    checkout: '10:00',
+    price: 'お問い合わせください（素泊まり・連泊割引あり）',
+    pay: '現金・各種クレジットカード',
+    long: '長期滞在・法人契約もご相談ください。',
+    facilities: '全室フローリング・エアコン完備\n館内Wi-Fi完備\n共用キッチン・共用浴室・ランドリー\n夜間オートロック\nフロントにて荷物預かり可',
+    train: 'JR京浜東北線「石川町駅」北口（中華街口）より徒歩約4分／京急線「県庁前」駅より徒歩圏内',
+    area: '中華街・馬車道・伊勢佐木町・関内・山下公園・横浜スタジアム方面へも徒歩圏内',
+    parking: 'なし（近隣コインパーキングをご利用ください）',
+    rules: '簡易宿泊所のため、未成年者のみのご宿泊はお断りする場合があります。\n館内は全館禁煙です。喫煙は所定の場所でお願いします。\n門限はありませんが、深夜の入館時は他のお客様のご迷惑にならないようご配慮ください。\n貴重品はフロントでのお預かりまたは客室内の金庫をご利用ください。',
+    phone: '045-XXX-XXXX（ご記入ください）',
+    email: 'info@example.jp（ご記入ください）',
+    hours: '9:00〜22:00'
+  };
+
+  var FIELDS = ['name','intro','catch','address','license','rooms','checkin','checkout','price','pay','long','facilities','train','area','parking','rules','phone','email','hours'];
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
-  function loadStatic() {
-    return fetch(STATIC_URL + '?cb=' + Date.now())
-      .then(function(r){ return r.ok ? r.text() : null; })
-      .then(function(raw){
-        if (!raw) return null;
-        var html = stripLoader(raw);
-        var doc = new DOMParser().parseFromString(html, 'text/html');
-        return { title: doc.title || '', html: html };
-      })
-      .catch(function(){ return null; });
+  function textToHtml(s) {
+    return esc(s).replace(/\r?\n/g, '<br>\n');
   }
+  function linesToLi(s) {
+    return String(s == null ? '' : s).split(/\r?\n/).map(function(l){ return l.trim(); }).filter(function(l){ return l.length > 0; })
+      .map(function(l){ return '      <li>' + esc(l) + '</li>'; }).join('\n');
+  }
+
+  // フォームの値から全文HTMLを生成（cms-loaderタグは含めない）
+  function buildHtml(f) {
+    var title = f.name + ' | 横浜市中区の簡易宿泊所';
+    return '<!DOCTYPE html>\n' +
+'<html lang="ja">\n' +
+'<head>\n' +
+'<meta charset="UTF-8">\n' +
+'<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+'<title>' + esc(title) + '</title>\n' +
+'<meta name="description" content="' + esc(f.name) + 'は神奈川県横浜市中区松影町の簡易宿泊所です。短期出張・長期滞在・横浜観光のお泊まりに。石川町駅・馬車道・中華街・伊勢佐木町に近い好立地。">\n' +
+'<meta name="robots" content="index, follow">\n' +
+'<link rel="canonical" href="https://onetomanymyqrcode.web.app/matsukage/">\n' +
+'<style>\n' +
+'  body { margin: 0; background: #fff; color: #000; font-family: "MS UI Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif; font-size: 14px; line-height: 1.7; }\n' +
+'  .wrap { display: flex; min-height: 100vh; }\n' +
+'  .menu { width: 170px; flex-shrink: 0; padding: 12px; border-right: 1px solid #000; font-size: 13px; }\n' +
+'  .menu b { font-size: 16px; }\n' +
+'  .menu hr { border: none; border-top: 1px solid #000; margin: 8px 0; }\n' +
+'  .menu a { display: block; color: #00e; text-decoration: underline; margin: 2px 0; }\n' +
+'  .menu a:visited { color: #551a8b; }\n' +
+'  .main { flex: 1; padding: 16px 24px; max-width: 720px; }\n' +
+'  h1 { font-size: 22px; border-bottom: 2px solid #000; padding-bottom: 4px; }\n' +
+'  h2 { font-size: 17px; border-bottom: 1px solid #000; padding-bottom: 2px; margin-top: 32px; }\n' +
+'  a { color: #00e; } a:visited { color: #551a8b; }\n' +
+'  table { border-collapse: collapse; width: 100%; margin: 8px 0; }\n' +
+'  th, td { border: 1px solid #000; padding: 6px 10px; text-align: left; font-size: 13px; vertical-align: top; }\n' +
+'  th { background: #eee; width: 120px; }\n' +
+'  .note { background: #ffffcc; border: 2px solid #000; padding: 10px 14px; margin: 12px 0; font-size: 13px; }\n' +
+'  .footer { margin-top: 40px; font-size: 11px; color: #666; border-top: 1px solid #999; padding-top: 8px; }\n' +
+'  @media (max-width: 600px) { .wrap { flex-direction: column; } .menu { width: auto; border-right: none; border-bottom: 1px solid #000; } }\n' +
+'</style>\n' +
+'</head>\n' +
+'<body>\n' +
+'<div class="wrap">\n' +
+'  <div class="menu">\n' +
+'    <b>' + esc(f.name) + '</b><br>\n' +
+'    簡易宿泊所<br>\n' +
+'    ' + esc(f.address) + '\n' +
+'    <hr>\n' +
+'    <a href="#about">施設紹介</a>\n' +
+'    <a href="#rooms">宿泊案内・料金</a>\n' +
+'    <a href="#facility">設備</a>\n' +
+'    <a href="#access">アクセス</a>\n' +
+'    <a href="#rules">ご利用案内</a>\n' +
+'    <a href="#contact">お問い合わせ</a>\n' +
+'  </div>\n' +
+'  <div class="main" id="page-body">\n' +
+'    <h1>' + esc(f.name) + '</h1>\n' +
+'    <p>' + textToHtml(f.intro) + '</p>\n' +
+'    <div class="note">\n' +
+'      ' + textToHtml(f.catch) + '\n' +
+'    </div>\n' +
+'    <h2 id="about">施設紹介</h2>\n' +
+'    <table>\n' +
+'      <tr><th>施設名</th><td>' + esc(f.name) + '</td></tr>\n' +
+'      <tr><th>所在地</th><td>' + esc(f.address) + '</td></tr>\n' +
+'      <tr><th>業態</th><td>' + esc(f.license) + '</td></tr>\n' +
+'      <tr><th>客室</th><td>' + esc(f.rooms) + '</td></tr>\n' +
+'    </table>\n' +
+'    <h2 id="rooms">宿泊案内・料金</h2>\n' +
+'    <table>\n' +
+'      <tr><th>チェックイン</th><td>' + esc(f.checkin) + '</td></tr>\n' +
+'      <tr><th>チェックアウト</th><td>' + esc(f.checkout) + '</td></tr>\n' +
+'      <tr><th>宿泊料金</th><td>' + esc(f.price) + '</td></tr>\n' +
+'      <tr><th>お支払い</th><td>' + esc(f.pay) + '</td></tr>\n' +
+'    </table>\n' +
+'    <p>' + esc(f.long) + '</p>\n' +
+'    <h2 id="facility">設備</h2>\n' +
+'    <ul>\n' + linesToLi(f.facilities) + '\n    </ul>\n' +
+'    <h2 id="access">アクセス</h2>\n' +
+'    <table>\n' +
+'      <tr><th>電車</th><td>' + esc(f.train) + '</td></tr>\n' +
+'      <tr><th>周辺</th><td>' + esc(f.area) + '</td></tr>\n' +
+'      <tr><th>駐車場</th><td>' + esc(f.parking) + '</td></tr>\n' +
+'    </table>\n' +
+'    <h2 id="rules">ご利用案内・注意事項</h2>\n' +
+'    <ul>\n' + linesToLi(f.rules) + '\n    </ul>\n' +
+'    <h2 id="contact">お問い合わせ・ご予約</h2>\n' +
+'    <table>\n' +
+'      <tr><th>電話</th><td>' + esc(f.phone) + '</td></tr>\n' +
+'      <tr><th>メール</th><td>' + esc(f.email) + '</td></tr>\n' +
+'      <tr><th>受付時間</th><td>' + esc(f.hours) + '</td></tr>\n' +
+'    </table>\n' +
+'    <div class="footer">\n' +
+'      ' + esc(f.name) + ' — ' + esc(f.address) + 'の簡易宿泊所<br>\n' +
+'      onetomanymyqrcode.web.app/matsukage/\n' +
+'    </div>\n' +
+'  </div>\n' +
+'</div>\n' +
+'<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>\n' +
+'<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>\n' +
+'<script src="/cms-loader.js" data-page="matsukage"></script>\n' +
+'</body>\n' +
+'</html>\n';
+  }
+
+  function readForm() {
+    var f = {};
+    FIELDS.forEach(function(k){ f[k] = $('f-' + k).value; });
+    return f;
+  }
+  function writeForm(f) {
+    FIELDS.forEach(function(k){ $('f-' + k).value = f[k] != null ? f[k] : ''; });
+  }
+
   function loadPage() {
     setStatus($('save-status'), '読み込み中…', true);
-    Promise.all([ loadStatic(), db.collection('sitePages').doc(PAGE_ID).get() ]).then(function(results) {
-      var stat = results[0];
-      var doc = results[1];
-      var src = '静的HTMLファイル';
-      var title = stat ? stat.title : '';
-      var html = stat ? stat.html : '';
+    db.collection('sitePages').doc(PAGE_ID).get().then(function(doc) {
+      var f = DEFAULTS;
+      var src = '初期値（静的ページと同じ内容）';
       var updatedAt = '';
-      if (doc.exists) {
-        var d = doc.data();
-        title = d.title || title;
-        html = d.bodyHtml || html;
-        src = 'Firestore保存済みの内容';
-        updatedAt = d.updatedAt ? ('最終更新: ' + d.updatedAt.toDate().toLocaleString('ja-JP')) : '';
+      if (doc.exists && doc.data().fields) {
+        f = Object.assign({}, DEFAULTS, doc.data().fields);
+        src = '前回保存した内容';
+        updatedAt = doc.data().updatedAt ? ('最終更新: ' + doc.data().updatedAt.toDate().toLocaleString('ja-JP')) : '';
       }
-      $('page-title').value = title;
-      $('page-body').value = html;
+      writeForm(f);
       $('updated-at').textContent = updatedAt;
       setStatus($('save-status'), '読み込みました（' + src + '）', true);
     }).catch(function(e) {
@@ -169,13 +337,17 @@
     if (!user) { setStatus($('save-status'), 'ログインが必要です', false); return; }
     $('save-btn').disabled = true;
     setStatus($('save-status'), '保存中…', true);
+    var f = readForm();
+    var html = buildHtml(f);
+    var title = f.name + ' | 横浜市中区の簡易宿泊所';
     db.collection('sitePages').doc(PAGE_ID).set({
-      title: $('page-title').value,
-      bodyHtml: stripLoader($('page-body').value),
+      title: title,
+      fields: f,
+      bodyHtml: html,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
       updatedBy: user.uid
     }, { merge: true }).then(function() {
-      setStatus($('save-status'), '保存しました（/matsukage/ に反映されます）', true);
+      setStatus($('save-status'), '保存しました。/matsukage/ を開いて確認してください。', true);
       loadPage();
     }).catch(function(e) {
       setStatus($('save-status'), '保存失敗: ' + e.message, false);
