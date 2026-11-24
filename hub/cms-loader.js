@@ -1,10 +1,13 @@
 /* CMS loader: Firestore sitePages/{page} に保存されたHTMLを公開ページへ適用する。
- * - 保存内容が全文HTML（<html>を含む）なら head/body を丸ごと置換し、自分自身を再注入して
- *   次回以降の保存も反映され続けるようにする
+ * - 1ページにつき最大1回だけ適用する（無限ループ防止）
+ * - 保存内容が全文HTML（<html>を含む）なら head/body を丸ごと置換
  * - 部分HTMLなら #page-body の中身だけを置換
- * - 管理画面(admin.html)は保存時にこのタグを取り除くのでループしない
+ * - 置換後はローダーを再注入しない（リロードすれば次回保存分が反映される）
  */
 (function () {
+  if (window.__cmsApplied) return;
+  window.__cmsApplied = true;
+
   var tag = document.currentScript;
   var PAGE_ID = (tag && tag.getAttribute('data-page')) || 'home';
 
@@ -32,11 +35,6 @@
       if (nd.title) document.title = nd.title;
       document.head.innerHTML = nd.head.innerHTML;
       document.body.innerHTML = nd.body.innerHTML;
-      // ローダーを再注入（このscriptはbodyごと消えているため）
-      var s = document.createElement('script');
-      s.src = '/cms-loader.js';
-      s.setAttribute('data-page', PAGE_ID);
-      document.body.appendChild(s);
     } else {
       // 部分HTML → #page-body の中身だけ置換
       var el = document.getElementById('page-body');
