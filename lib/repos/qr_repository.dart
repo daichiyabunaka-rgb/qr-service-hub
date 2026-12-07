@@ -64,6 +64,20 @@ class QrRepository {
   Future<void> renameQrCode(String qrId, String title) =>
       _qrCodes.doc(qrId).update({'title': title});
 
+  /// ハブページに表示するプロフィール（表示名・アイコンURL・自己紹介）を保存する。
+  /// 空文字を保存すれば未設定（非表示）に戻る。
+  Future<void> updateProfile({
+    required String qrId,
+    required String profileName,
+    required String profileIconUrl,
+    required String profileBio,
+  }) =>
+      _qrCodes.doc(qrId).update({
+        'profileName': profileName,
+        'profileIconUrl': profileIconUrl,
+        'profileBio': profileBio,
+      });
+
   /// QRコードを削除する。配下のサービスもまとめて消す。
   Future<void> deleteQrCode(String qrId) async {
     final services = await _servicesOf(qrId).get();

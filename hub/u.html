@@ -16,6 +16,17 @@
     .header { text-align: center; padding: 16px 0 8px; }
     .header h1 { font-size: 20px; margin: 0 0 4px; }
     .header p { font-size: 13px; color: #77778f; margin: 0; }
+    .avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      object-fit: cover; margin-bottom: 10px;
+    }
+    .avatar-fallback {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: #3F51B5; color: #fff;
+      font-size: 28px; line-height: 72px;
+      margin: 0 auto 10px; user-select: none;
+    }
+    .bio { font-size: 13px; color: #4a4a60; margin: 4px 0 0; white-space: pre-wrap; }
     .links { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
     .link-card {
       display: block;
@@ -145,12 +156,42 @@
 
         const header = document.createElement('div');
         header.className = 'header';
+        // プロフィール（表示名・アイコンURL・自己紹介）の設定があれば
+        // Linktree風のヘッダー（アバター+名前+自己紹介）を表示する。
+        // 未設定なら従来どおりQRコードのタイトルだけを表示する。
+        const profileName = typeof data.profileName === 'string' ? data.profileName : '';
+        const profileIconUrl = typeof data.profileIconUrl === 'string' ? data.profileIconUrl : '';
+        const profileBio = typeof data.profileBio === 'string' ? data.profileBio : '';
+        const hasProfile = profileName || profileBio || profileIconUrl;
+        if (hasProfile) {
+          if (profileIconUrl && /^https:\/\//.test(profileIconUrl)) {
+            const img = document.createElement('img');
+            img.className = 'avatar';
+            img.src = profileIconUrl;
+            img.alt = '';
+            img.referrerPolicy = 'no-referrer';
+            img.onerror = function () { img.remove(); };
+            header.appendChild(img);
+          } else {
+            const fallback = document.createElement('div');
+            fallback.className = 'avatar-fallback';
+            fallback.textContent = (profileName || data.title || '?').slice(0, 1);
+            header.appendChild(fallback);
+          }
+        }
         const h1 = document.createElement('h1');
-        h1.textContent = data.title || 'Services';
-        const p = document.createElement('p');
-        p.textContent = 'リンクを選択してください';
+        h1.textContent = (hasProfile && profileName) || data.title || 'Services';
         header.appendChild(h1);
-        header.appendChild(p);
+        if (hasProfile && profileBio) {
+          const bio = document.createElement('p');
+          bio.className = 'bio';
+          bio.textContent = profileBio;
+          header.appendChild(bio);
+        } else {
+          const p = document.createElement('p');
+          p.textContent = 'リンクを選択してください';
+          header.appendChild(p);
+        }
         content.appendChild(header);
 
         if (services.length === 0) {

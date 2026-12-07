@@ -12,6 +12,7 @@ import '../repos/qr_repository.dart';
 import '../util/qr_image.dart';
 import '../widgets/text_input_dialog.dart';
 import 'goods_screen.dart';
+import 'profile_edit_screen.dart';
 import 'service_edit_screen.dart';
 
 /// QRコード詳細画面。QRの表示と、配下サービスの管理（追加・編集・並べ替え・表示トグル・削除）を行う。
@@ -217,6 +218,15 @@ class _QrDetailScreenState extends State<QrDetailScreen> {
     );
   }
 
+  void _openProfileEditor() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) =>
+            ProfileEditScreen(qr: _qr, repo: _repo),
+      ),
+    );
+  }
+
   void _openServiceEditor({HubService? service}) {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -238,6 +248,8 @@ class _QrDetailScreenState extends State<QrDetailScreen> {
           PopupMenuButton<String>(
             onSelected: (value) {
               switch (value) {
+                case 'profile':
+                  _openProfileEditor();
                 case 'rename':
                   _rename();
                 case 'delete':
@@ -245,6 +257,13 @@ class _QrDetailScreenState extends State<QrDetailScreen> {
               }
             },
             itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: 'profile',
+                child: ListTile(
+                  leading: Icon(Icons.face_outlined),
+                  title: Text('プロフィールを編集'),
+                ),
+              ),
               PopupMenuItem(
                 value: 'rename',
                 child: ListTile(
